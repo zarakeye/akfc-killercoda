@@ -1,6 +1,20 @@
 #!/bin/bash
 # Lancé par Killercoda à l'ouverture du scénario, sans être affiché. Trace : /tmp/akfc-setup.log
 exec >/tmp/akfc-setup.log 2>&1
+# La fin de la session : une heure après l'ouverture du scénario (offre gratuite de Killercoda).
+ENDS_AT=$(( $(date +%s) + 3600 ))
+cat > /tmp/akfc-wait.sh <<'WAIT'
+#!/bin/bash
+printf 'Préparation de la démo AKFC : téléchargement, base de données, photos… (2 à 5 minutes)\n'
+while [ ! -f /tmp/akfc-ready ] && [ ! -f /tmp/akfc-failed ]; do printf '.'; sleep 5; done
+echo
+if [ -f /tmp/akfc-ready ]; then
+  echo "✅ La démo est prête : passez à l'étape suivante."
+else
+  echo "❌ Le démarrage a échoué. Détails : tail -30 /tmp/akfc-setup.log"
+fi
+WAIT
+chmod +x /tmp/akfc-wait.sh
 set -x
 OWNER="zarakeye"
 REPO="akfc"
@@ -27,6 +41,8 @@ export AKFC_SITE_URL=$(sed 's/PORT/3010/g' /etc/killercoda/host)
 export AKFC_STORAGE_URL=$(sed 's/PORT/9000/g' /etc/killercoda/host)
 export AKFC_DEMO_PACK_URL="$PACK_URL"
 export AKFC_IMAGES="$IMAGES"
+export AKFC_DEMO_ENDS_AT="$ENDS_AT"
+export AKFC_MAIL_URL=$(sed 's/PORT/8025/g' /etc/killercoda/host)
 
 docker compose -f docker-compose.sandbox.yml -f docker-compose.sandbox.images.yml up -d
 
