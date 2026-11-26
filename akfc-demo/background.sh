@@ -1,0 +1,30 @@
+#!/bin/bash
+# Lancé par Killercoda à l'ouverture du scénario, sans être affiché. Trace : /tmp/akfc-setup.log
+exec >/tmp/akfc-setup.log 2>&1
+set -x
+OWNER="zarakeye"
+REPO="akfc"
+IMAGES="ghcr.io/zarakeye/akfc"
+PACK_URL="https://github.com/zarakeye/akfc/releases/download/demo-pack-1/demo-pack.tar.gz"
+
+mkdir -p /root/akfc && cd /root/akfc
+# Le dépôt public, pour ses fichiers compose (les images, elles, sont déjà construites sur GHCR).
+curl -fsSL "https://codeload.github.com/$OWNER/$REPO/tar.gz/refs/heads/main" | tar -xz --strip-components=1
+mkdir -p demo-data
+
+# Les adresses vues par le navigateur du visiteur : celles du proxy de Killercoda.
+export AKFC_BIND=0.0.0.0
+export AKFC_SITE_URL=$(sed 's/PORT/3010/g' /etc/killercoda/host)
+export AKFC_STORAGE_URL=$(sed 's/PORT/9000/g' /etc/killercoda/host)
+export AKFC_DEMO_PACK_URL="$PACK_URL"
+export AKFC_IMAGES="$IMAGES"
+
+docker compose -f docker-compose.sandbox.yml -f docker-compose.sandbox.images.yml up -d
+
+# Prêt quand le site répond (premier démarrage : téléchargement des images, migrations, seed).
+for _ in $(seq 1 120); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3010/ || true)
+  case "$code" in 200|30*) touch /tmp/akfc-ready; break ;; esac
+  sleep 5
+done
+[ -f /tmp/akfc-ready ] || touch /tmp/akfc-failed
