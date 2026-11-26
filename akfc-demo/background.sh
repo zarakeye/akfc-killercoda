@@ -7,6 +7,15 @@ REPO="akfc"
 IMAGES="ghcr.io/zarakeye/akfc"
 PACK_URL="https://github.com/zarakeye/akfc/releases/download/demo-pack-1/demo-pack.tar.gz"
 
+# L'image ubuntu de Killercoda a docker, mais pas son plugin compose : on l'installe.
+if ! docker compose version >/dev/null 2>&1; then
+  mkdir -p /usr/local/lib/docker/cli-plugins
+  curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose
+  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+fi
+docker compose version
+
 mkdir -p /root/akfc && cd /root/akfc
 # Le dépôt public, pour ses fichiers compose (les images, elles, sont déjà construites sur GHCR).
 curl -fsSL "https://codeload.github.com/$OWNER/$REPO/tar.gz/refs/heads/main" | tar -xz --strip-components=1
