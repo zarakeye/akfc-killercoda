@@ -14,4 +14,7 @@ Mot de passe pour tous les comptes : `sandbox-demo`
 | `mineur@sandbox.local` | un mineur : son parent valide par e-mail (dans Mailpit) |
 | `support.sam@sandbox.local` | un bénévole du support, qui n'est pas administrateur |
 
+Le panneau de la démo, en bas à gauche du site, propose des **parcours guidés** par rôle : un curseur
+montre où cliquer, c'est vous qui faites chaque geste.
+
 Si une page reste blanche, rechargez-la : le site peut finir de démarrer.
